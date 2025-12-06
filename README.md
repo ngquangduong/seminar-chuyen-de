@@ -1,75 +1,58 @@
-# 🧠 Trợ lý Phân Loại Cảm Xúc Tiếng Việt
-Ứng dụng Streamlit dùng mô hình **PhoBERT-base-v2** (finetuned) để phân loại cảm xúc của văn bản tiếng Việt theo 3 nhãn:
-**POSITIVE – NEGATIVE – NEUTRAL**.
+# Trợ lý Phân Loại Cảm Xúc Tiếng Việt
 
-Ứng dụng hỗ trợ:
-- Nhập văn bản tiếng Việt và phân tích cảm xúc theo thời gian thực
-- Tiền xử lý & chuẩn hóa ngôn ngữ (slang/teencode)
-- Lưu lịch sử phân loại vào SQLite
-- Tải thêm lịch sử & xóa toàn bộ lịch sử
-- Hiển thị kết quả với giao diện đẹp, dễ dùng
+## 1. Tính năng chính
 
----
-
-## 📌 1. Tính năng chính
-
-### ✔ Phân loại cảm xúc tiếng Việt
+### Phân loại cảm xúc tiếng Việt
 Sử dụng mô hình:
 - Tokenizer: `vinai/phobert-base-v2`
 - Fine-tuned model: `mr4/phobert-base-vi-sentiment-analysis`
 
-### ✔ Chuẩn hóa văn bản tự động
-Ứng dụng tự sửa các từ teencode/slang: `ko → không`, `dc → được`, `iu → yêu`, `lun → luôn`, ...
+### Chuẩn hóa văn bản tự động
+Ứng dụng sửa các từ viết tắt: `ko → không`, `dc → được`, `rat → rất`, ...
 
-### ✔ Giao diện đẹp (Streamlit + CSS tùy chỉnh)
-- Chia cột hiển thị kết quả
-- Màu sắc đồng nhất
-- Button tùy biến (primary/secondary)
-
-### ✔ Lưu lịch sử bằng SQLite
+### Lưu lịch sử bằng SQLite
 - Tự tạo file: `sentiment_history.db`
-- Lưu: văn bản gốc, nhãn cảm xúc, timestamp
+- Lưu trữ văn bản gốc, nhãn cảm xúc, timestamp
 - Hỗ trợ xem lịch sử, tải thêm, xóa toàn bộ
 
 ---
 
-## 📂 2. Cấu trúc dự án
+## 2. Cấu trúc dự án
 ```
-📁 project
+project
  ├── README.md
- ├── app.py                 # File code Streamlit
- ├── sentiment_history.db   # SQLite DB (tự tạo)
+ ├── main.py
+ ├── sentiment_history.db
  └── requirements.txt
 ```
 
 ---
 
-## 🛠 3. Cài đặt
+## 3. Cài đặt
 
-### Bước 1 — Tạo môi trường
-```bash
-python -m venv venv
-source venv/bin/activate   # macOS/Linux
-venv\Scripts\activate      # Windows
-```
+### Bước 1: Cài đặt Python
+Cài đặt Python ở trang web: https://www.python.org/
 
-### Bước 2 — Cài thư viện
+Yêu cầu: Python >= 3.9
+
+### Bước 2: Cài đặt các thư viện
+
 ```bash
-pip install streamlit pandas transformers sentencepiece torch
+pip install streamlit pandas transformers torch sqlite3
 ```
 
 ---
 
-## ▶ 4. Chạy ứng dụng
+## 4. Chạy ứng dụng
 ```bash
-streamlit run app.py
+streamlit run main.py
 ```
 Ứng dụng sẽ chạy tại:
 **http://localhost:8501**
 
 ---
 
-## ⚙ 5. Giải thích mã nguồn
+## 5. Giải thích mã nguồn
 ### 1) Xử lý cơ sở dữ liệu (SQLite)
 - `init_db()` — tạo bảng
 - `insert_sentiment()` — lưu dữ liệu
@@ -88,35 +71,22 @@ streamlit run app.py
 
 ### 4) Giao diện người dùng
 Gồm 3 phần chính:
-- Form nhập văn bản
-- Khối hiển thị kết quả
-- Lịch sử lưu trong CSDL + nút tải thêm, xóa lịch sử
+- Khung nhập văn bản
+- Khu vực hiển thị kết quả
+- Danh sách dữ liệu lưu trong CSDL + nút tải thêm dòng, xóa lịch sử
 
 ---
 
-## 📊 6. Ví dụ
-**Input:**
-```
-Sản phẩm này dùng rất tốt, mình thích lắm!
-```
-**Output:**
-```
-POSITIVE
-```
+## 6. Hướng dẫn sử dụng
+### 1) Nhập và phân loại văn bản
+- Người dùng nhập văn bản tiếng Việt cần phân loại vào ô Nhập văn bản tiếng Việt cần phân loại.
+- Sau đó nhấn nút Phân loại Cảm xúc.
+- Kết quả: Ứng dụng sẽ hiển thị văn bản gốc kèm nhãn phân loại (Tích cực / Tiêu cực / Trung tính) và lưu thông tin vào CSDL.
+
+### 2) Quản lý dữ liệu
+- Ứng dụng tự động lưu trữ lịch sử phân loại trong tệp sentiment_history.db.
+- Giao diện hiển thị bảng danh sách dữ liệu hiển thị 10 lịch sử dữ liệu ghi gần nhất.
+- Sử dụng nút Tải thêm N dòng để xem thêm các bản ghi cũ hơn (tối đa 50 bản ghi mới nhất).
+- Nút Xóa toàn bộ lịch sử cho phép xóa sạch tất cả dữ liệu đã lưu trong cơ sở dữ liệu (Lưu ý: hành động này không thể hoàn tác, người dùng cần cân nhắc trước khi xóa).
 
 ---
-
-## 📦 7. requirements.txt (gợi ý)
-```
-streamlit>=1.32.0
-pandas>=2.0.0
-torch>=2.0.0
-transformers>=4.40.0
-sentencepiece
-```
-
----
-
-## ❤️ 8. Đóng góp
-Mọi ý kiến cải tiến hoặc mở rộng mô hình đều được hoan nghênh.
-
